@@ -1,0 +1,255 @@
+/* Checkout layout */
+.checkout-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.form-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.form-card h2 {
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+}
+
+.form-card h2:not(:first-child) {
+    margin-top: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+}
+
+.optional {
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    background: #fff;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+    border-color: var(--primary);
+}
+
+.form-group.has-error input,
+.form-group.has-error textarea {
+    border-color: #dc2626;
+    background: #fef2f2;
+}
+
+.field-error {
+    margin-top: 0.3rem;
+    font-size: 0.82rem;
+    color: #b91c1c;
+}
+
+.field-hint {
+    margin-top: 0.3rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+/* Payment options */
+.pay-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+}
+
+.pay-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.pay-option small {
+    display: block;
+    color: var(--muted);
+}
+
+.pay-selected {
+    border-color: var(--primary);
+    background: #f0fdf4;
+}
+
+.pay-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.btn-large {
+    padding: 0.95rem 1.5rem;
+    font-size: 1.05rem;
+}
+
+/* Order summary rows */
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.9rem;
+}
+
+/* Confirmation page */
+.confirm-card {
+    max-width: 720px;
+    margin: 2rem auto 0;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 2rem;
+    text-align: center;
+}
+
+.confirm-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 2rem;
+    line-height: 64px;
+    font-weight: 700;
+}
+
+.confirm-card h1 {
+    color: var(--primary);
+}
+
+.confirm-lead {
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+}
+
+.order-ref {
+    display: inline-flex;
+    flex-direction: column;
+    padding: 0.6rem 1.5rem;
+    margin-bottom: 1.5rem;
+    background: #f3f4f6;
+    border-radius: 10px;
+}
+
+.order-ref span {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+}
+
+.order-ref strong {
+    font-size: 1.4rem;
+    letter-spacing: 0.04em;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    text-align: left;
+    margin-bottom: 1.5rem;
+}
+
+.info-grid h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 0.1rem 0.7rem;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.order-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1.25rem;
+    text-align: left;
+    font-size: 0.92rem;
+}
+
+.order-table th,
+.order-table td {
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.order-table th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.order-table .num {
+    text-align: right;
+}
+
+.order-table tfoot td {
+    font-weight: 700;
+    color: var(--primary);
+    border-bottom: none;
+}
+
+.confirm-note {
+    margin-bottom: 1.5rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+@media (max-width: 800px) {
+    .checkout-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .confirm-card {
+        padding: 1.25rem;
+    }
+}

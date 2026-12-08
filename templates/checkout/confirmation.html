@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.id|order_ref }} confirmed | ShopEase Kenya{% endblock %}
+
+{% block content %}
+<section class="container">
+    <div class="confirm-card">
+        <div class="confirm-icon">&#10003;</div>
+        <h1>Thank you, {{ order.customer_name.split()[0] }}!</h1>
+        <p class="confirm-lead">Your order has been received.</p>
+
+        <div class="order-ref">
+            <span>Order number</span>
+            <strong>{{ order.id|order_ref }}</strong>
+        </div>
+
+        <div class="info-grid">
+            <div>
+                <h3>Delivery to</h3>
+                <p>{{ order.customer_name }}</p>
+                <p>{{ order.phone }}</p>
+                <p>{{ order.address }}</p>
+                {% if order.notes %}<p class="muted">Note: {{ order.notes }}</p>{% endif %}
+            </div>
+            <div>
+                <h3>Order details</h3>
+                <p>Placed: {{ order.created_at|eat }}</p>
+                <p>Status: <span class="status-pill">{{ order.status }}</span></p>
+                <p>Payment: {{ order.payment_method }}</p>
+            </div>
+        </div>
+
+        <table class="order-table">
+            <thead>
+                <tr><th>Item</th><th>Price</th><th>Qty</th><th class="num">Subtotal</th></tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.unit_price|ksh }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td class="num">{{ (item.unit_price * item.quantity)|ksh }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr><td colspan="3">Total to pay on delivery</td><td class="num">{{ order.total|ksh }}</td></tr>
+            </tfoot>
+        </table>
+
+        <p class="confirm-note">
+            Please keep {{ order.total|ksh }} ready in cash. We will call {{ order.phone }} to confirm your delivery.
+        </p>
+
+        <a href="{{ url_for('shop.products') }}" class="btn">Continue shopping</a>
+    </div>
+</section>
+{% endblock %}

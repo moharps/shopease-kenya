@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Something went wrong | ShopEase Kenya</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/polish.css') }}">
+</head>
+<body>
+    <main class="container error-page">
+        <div class="error-code">500</div>
+        <h1>Something went wrong on our side</h1>
+        <p>Sorry about that. Please try again in a moment.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('shop.home') }}" class="btn">Go to homepage</a>
+        </div>
+    </main>
+</body>
+</html>

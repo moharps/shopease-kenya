@@ -1,0 +1,72 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Products{% endblock %}
+{% block heading %}Products{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <form class="toolbar-search" action="{{ url_for('admin.products') }}" method="get">
+        <input type="search" name="q" value="{{ q }}" maxlength="100"
+               placeholder="Search by name..." aria-label="Search products">
+        <button type="submit" class="abtn abtn-outline">Search</button>
+        {% if q %}<a href="{{ url_for('admin.products') }}" class="clear-link">Clear</a>{% endif %}
+    </form>
+    <a href="{{ url_for('admin.product_new') }}" class="abtn abtn-primary">+ Add product</a>
+</div>
+
+<p class="result-count">{{ products|length }} product{{ '' if products|length == 1 else 's' }}{% if q %} matching &ldquo;{{ q }}&rdquo;{% endif %}</p>
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Product</th>
+                <th>Category</th>
+                <th class="num">Price</th>
+                <th>Stock</th>
+                <th class="num">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+            <tr>
+                <td>
+                    {% if p.image %}
+                    <img class="thumb" src="{{ url_for('static', filename='images/' ~ p.image) }}" alt="">
+                    {% else %}
+                    <span class="thumb thumb-empty">No image</span>
+                    {% endif %}
+                </td>
+                <td class="product-name">{{ p.name }}</td>
+                <td>{{ p.category }}</td>
+                <td class="num">KSh {{ '{:,}'.format(p.price) }}</td>
+                <td>
+                    {% if p.stock == 0 %}
+                    <span class="pill pill-out">Out of stock</span>
+                    {% elif p.stock <= 5 %}
+                    <span class="pill pill-low">{{ p.stock }} left</span>
+                    {% else %}
+                    <span class="pill pill-ok">{{ p.stock }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="row-actions">
+                        <a href="{{ url_for('admin.product_edit', product_id=p.id) }}" class="abtn abtn-outline abtn-small">Edit</a>
+                        <form action="{{ url_for('admin.product_delete', product_id=p.id) }}" method="post"
+                              data-confirm="Delete '{{ p.name }}'? This cannot be undone.">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button type="submit" class="abtn abtn-danger abtn-small">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="empty-row">No products found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

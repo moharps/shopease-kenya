@@ -1,0 +1,72 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Orders{% endblock %}
+{% block heading %}Orders{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <form class="toolbar-search" action="{{ url_for('admin.orders') }}" method="get">
+        {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+        <input type="search" name="q" value="{{ q }}" maxlength="100"
+               placeholder="Order no., name or phone..." aria-label="Search orders">
+        <button type="submit" class="abtn abtn-outline">Search</button>
+        {% if q %}<a href="{{ url_for('admin.orders', status=status or None) }}" class="clear-link">Clear</a>{% endif %}
+    </form>
+</div>
+
+<div class="tabs">
+    <a href="{{ url_for('admin.orders', q=q or None) }}" class="tab {% if not status %}active{% endif %}">
+        All <span class="tab-count">{{ all_count }}</span></a>
+    {% for s in statuses %}
+    <a href="{{ url_for('admin.orders', status=s, q=q or None) }}" class="tab {% if status == s %}active{% endif %}">
+        {{ s }} <span class="tab-count">{{ counts.get(s, 0) }}</span></a>
+    {% endfor %}
+</div>
+
+<p class="result-count">{{ total }} order{{ '' if total == 1 else 's' }} found</p>
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Order</th>
+                <th>Placed</th>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th class="num">Items</th>
+                <th class="num">Total</th>
+                <th>Status</th>
+                <th class="num"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for o in orders %}
+            <tr>
+                <td><a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="order-link">{{ o.id|order_ref }}</a></td>
+                <td>{{ o.created_at|eat }}</td>
+                <td class="product-name">{{ o.customer_name }}</td>
+                <td>{{ o.phone }}</td>
+                <td class="num">{{ o.item_count }}</td>
+                <td class="num">{{ o.total|ksh }}</td>
+                <td><span class="status status-{{ o.status|lower|replace(' ', '-') }}">{{ o.status }}</span></td>
+                <td class="num"><a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="abtn abtn-outline abtn-small">View</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="empty-row">No orders found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if pages > 1 %}
+<div class="pager">
+    {% if page > 1 %}
+    <a class="abtn abtn-outline abtn-small" href="{{ url_for('admin.orders', page=page - 1, status=status or None, q=q or None) }}">&larr; Previous</a>
+    {% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}
+    <a class="abtn abtn-outline abtn-small" href="{{ url_for('admin.orders', page=page + 1, status=status or None, q=q or None) }}">Next &rarr;</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

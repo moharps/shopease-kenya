@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} | ShopEase Kenya{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ url_for('shop.home') }}">Home</a> /
+        <a href="{{ url_for('shop.products') }}">Products</a> /
+        <a href="{{ url_for('shop.products', category=product.category_slug) }}">{{ product.category }}</a> /
+        <span>{{ product.name }}</span>
+    </nav>
+
+    <section class="detail">
+        <div class="detail-image">
+            {% if product.image %}
+            <img src="{{ url_for('static', filename='images/' ~ product.image) }}" alt="{{ product.name }}">
+            {% endif %}
+        </div>
+
+        <div class="detail-info">
+            <span class="product-category">{{ product.category }}</span>
+            <h1>{{ product.name }}</h1>
+            <p class="detail-price">{{ product.price|ksh }}</p>
+
+            {% if product.stock == 0 %}
+            <span class="stock stock-out">Out of stock</span>
+            {% elif product.stock <= 5 %}
+            <span class="stock stock-low">Only {{ product.stock }} left</span>
+            {% else %}
+            <span class="stock stock-in">In stock</span>
+            {% endif %}
+
+            <p class="detail-description">{{ product.description }}</p>
+
+            <div class="detail-actions">
+                {% if product.stock > 0 %}
+                <form class="detail-form" action="{{ url_for('cart.add', product_id=product.id) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                    <div>
+                        <label for="quantity">Quantity</label>
+                        <input type="number" id="quantity" name="quantity" class="detail-qty"
+                               value="1" min="1" max="{{ [product.stock, max_per_item]|min }}">
+                    </div>
+                    <button type="submit" class="btn">Add to cart</button>
+                </form>
+                {% else %}
+                <button type="button" class="btn btn-disabled" disabled>Out of stock</button>
+                {% endif %}
+                <p class="note">Cash on delivery within Nairobi.</p>
+            </div>
+        </div>
+    </section>
+
+    {% if related %}
+    <h2 class="section-title">More in {{ product.category }}</h2>
+    <div class="product-grid">
+        {% for p in related %}
+            {% include "shop/_product_card.html" %}
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

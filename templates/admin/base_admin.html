@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin{% endblock %} | ShopEase Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-products.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-orders.css') }}">
+    <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+</head>
+<body class="admin-body">
+    <aside class="sidebar">
+        <div class="sidebar-brand">Shop<span>Ease</span> Admin</div>
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="side-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('admin.products') }}"
+           class="side-link {% if request.endpoint and request.endpoint.startswith('admin.product') %}active{% endif %}">Products</a>
+        <a href="{{ url_for('admin.orders') }}"
+           class="side-link {% if request.endpoint and request.endpoint.startswith('admin.order') %}active{% endif %}">Orders
+            {% if pending_orders %}<span class="side-badge">{{ pending_orders }}</span>{% endif %}</a>
+
+        <div class="sidebar-spacer"></div>
+
+        <a href="{{ url_for('shop.home') }}" target="_blank" rel="noopener" class="side-link">View store &#8599;</a>
+        <form action="{{ url_for('admin.logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="side-link">Log out</button>
+        </form>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <h1>{% block heading %}{% endblock %}</h1>
+            <span class="who">Signed in as <strong>{{ g.admin.username }}</strong></span>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="admin-flash">
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="admin-content">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</body>
+</html>

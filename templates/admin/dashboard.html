@@ -1,0 +1,98 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stat-grid">
+    <div class="stat-card">
+        <span class="stat-label">Orders today</span>
+        <strong class="stat-value">{{ stats.orders_today }}</strong>
+    </div>
+    <a class="stat-card stat-warn stat-link" href="{{ url_for('admin.orders', status='Pending') }}">
+        <span class="stat-label">Pending orders</span>
+        <strong class="stat-value">{{ stats.pending }}</strong>
+    </a>
+    <div class="stat-card">
+        <span class="stat-label">Revenue this month</span>
+        <strong class="stat-value stat-money">{{ stats.revenue_month|ksh }}</strong>
+        <span class="stat-note">Delivered orders</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Revenue all time</span>
+        <strong class="stat-value stat-money">{{ stats.revenue_total|ksh }}</strong>
+        <span class="stat-note">Delivered orders</span>
+    </div>
+    <div class="stat-card stat-warn">
+        <span class="stat-label">Awaiting delivery</span>
+        <strong class="stat-value stat-money">{{ stats.open_value|ksh }}</strong>
+        <span class="stat-note">Pending, confirmed and on the way</span>
+    </div>
+    <a class="stat-card stat-alert stat-link" href="{{ url_for('admin.products') }}">
+        <span class="stat-label">Low or out of stock</span>
+        <strong class="stat-value">{{ stats.low_stock }}</strong>
+    </a>
+</div>
+
+<div class="dash-grid">
+    <div class="panel">
+        <h2>Order value, last 7 days</h2>
+        <p class="panel-sub">{{ week_orders }} order{{ '' if week_orders == 1 else 's' }} &middot; {{ week_value|ksh }} (cancelled orders excluded)</p>
+
+        <div class="bar-chart">
+            {% for d in week %}
+            <div class="bar-col" title="{{ d.date }}: {{ d.orders }} order(s), {{ d.value|ksh }}">
+                <span class="bar-value">{% if d.value %}{{ '{:,}'.format(d.value) }}{% endif %}</span>
+                <div class="bar" style="height: {{ d.pct }}%"></div>
+                <span class="bar-label">{{ d.label }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Top selling products</h2>
+        {% if top_products %}
+        <ol class="top-list">
+            {% for p in top_products %}
+            <li>
+                <span class="top-name">{{ p.name }}</span>
+                <span class="top-meta">{{ p.units }} sold &middot; {{ p.revenue|ksh }}</span>
+            </li>
+            {% endfor %}
+        </ol>
+        {% else %}
+        <p class="muted">No sales yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <h2>Recent orders</h2>
+        <a href="{{ url_for('admin.orders') }}" class="clear-link">View all orders &rarr;</a>
+    </div>
+    {% if recent_orders %}
+    <div class="table-wrap table-flat">
+        <table class="data-table">
+            <thead>
+                <tr><th>Order</th><th>Placed</th><th>Customer</th><th class="num">Total</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for o in recent_orders %}
+                <tr>
+                    <td><a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="order-link">{{ o.id|order_ref }}</a></td>
+                    <td>{{ o.created_at|eat }}</td>
+                    <td>{{ o.customer_name }}</td>
+                    <td class="num">{{ o.total|ksh }}</td>
+                    <td><span class="status status-{{ o.status|lower|replace(' ', '-') }}">{{ o.status }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">No orders yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

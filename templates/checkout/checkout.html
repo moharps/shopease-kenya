@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout | ShopEase Kenya{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>Checkout</h1>
+        <p>Tell us where to deliver your order.</p>
+    </div>
+</section>
+
+<section class="container">
+    <div class="checkout-layout">
+
+        <form class="form-card" action="{{ url_for('checkout.checkout') }}" method="post" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <h2>Delivery details</h2>
+
+            <div class="form-group {% if errors.customer_name %}has-error{% endif %}">
+                <label for="customer_name">Full name</label>
+                <input type="text" id="customer_name" name="customer_name"
+                       value="{{ values.customer_name }}" maxlength="100"
+                       autocomplete="name" placeholder="e.g. Wanjiku Kamau" required>
+                {% if errors.customer_name %}<p class="field-error">{{ errors.customer_name }}</p>{% endif %}
+            </div>
+
+            <div class="form-group {% if errors.phone %}has-error{% endif %}">
+                <label for="phone">Phone number</label>
+                <input type="tel" id="phone" name="phone"
+                       value="{{ values.phone }}" maxlength="20"
+                       autocomplete="tel" placeholder="e.g. 0712 345 678" required>
+                {% if errors.phone %}
+                <p class="field-error">{{ errors.phone }}</p>
+                {% else %}
+                <p class="field-hint">We will call this number to confirm your delivery.</p>
+                {% endif %}
+            </div>
+
+            <div class="form-group {% if errors.address %}has-error{% endif %}">
+                <label for="address">Delivery address</label>
+                <textarea id="address" name="address" rows="3" maxlength="300"
+                          autocomplete="street-address"
+                          placeholder="e.g. Apartment 4B, Argwings Kodhek Road, Kilimani, Nairobi" required>{{ values.address }}</textarea>
+                {% if errors.address %}<p class="field-error">{{ errors.address }}</p>{% endif %}
+            </div>
+
+            <div class="form-group {% if errors.notes %}has-error{% endif %}">
+                <label for="notes">Delivery notes <span class="optional">(optional)</span></label>
+                <textarea id="notes" name="notes" rows="2" maxlength="300"
+                          placeholder="e.g. Call when you reach the gate">{{ values.notes }}</textarea>
+                {% if errors.notes %}<p class="field-error">{{ errors.notes }}</p>{% endif %}
+            </div>
+
+            <h2>Payment method</h2>
+            <div class="pay-options">
+                <label class="pay-option pay-selected">
+                    <input type="radio" name="payment_preview" checked>
+                    <span>
+                        <strong>Cash on delivery</strong>
+                        <small>Pay in cash when your order arrives.</small>
+                    </span>
+                </label>
+                <label class="pay-option pay-disabled">
+                    <input type="radio" name="payment_preview" disabled>
+                    <span>
+                        <strong>M-Pesa</strong>
+                        <small>Coming soon</small>
+                    </span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-block btn-large">Place order &middot; {{ total|ksh }}</button>
+        </form>
+
+        <aside class="cart-summary">
+            <h2>Your order</h2>
+            {% for item in items %}
+            <div class="summary-item">
+                <span>{{ item.product.name }} &times; {{ item.quantity }}</span>
+                <span>{{ item.subtotal|ksh }}</span>
+            </div>
+            {% endfor %}
+            <div class="summary-line summary-total"><span>Total</span><span>{{ total|ksh }}</span></div>
+            <a href="{{ url_for('cart.view_cart') }}" class="continue-link">Edit cart</a>
+        </aside>
+
+    </div>
+</section>
+{% endblock %}

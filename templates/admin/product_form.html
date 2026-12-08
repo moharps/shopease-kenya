@@ -1,0 +1,69 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{{ 'Add product' if mode == 'new' else 'Edit product' }}{% endblock %}
+{% block heading %}{{ 'Add product' if mode == 'new' else 'Edit product' }}{% endblock %}
+
+{% block content %}
+<form class="form-card" method="post" enctype="multipart/form-data" novalidate
+      action="{% if mode == 'new' %}{{ url_for('admin.product_new') }}{% else %}{{ url_for('admin.product_edit', product_id=product.id) }}{% endif %}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group {% if errors.name %}has-error{% endif %}">
+        <label for="name">Product name</label>
+        <input type="text" id="name" name="name" value="{{ values.name }}" maxlength="120" required>
+        {% if errors.name %}<p class="field-error">{{ errors.name }}</p>{% endif %}
+    </div>
+
+    <div class="form-group {% if errors.description %}has-error{% endif %}">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="4" maxlength="1000">{{ values.description }}</textarea>
+        {% if errors.description %}<p class="field-error">{{ errors.description }}</p>{% endif %}
+    </div>
+
+    <div class="form-row">
+        <div class="form-group {% if errors.category_id %}has-error{% endif %}">
+            <label for="category_id">Category</label>
+            <select id="category_id" name="category_id" required>
+                <option value="">Choose...</option>
+                {% for c in categories %}
+                <option value="{{ c.id }}" {% if values.category_id == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+            {% if errors.category_id %}<p class="field-error">{{ errors.category_id }}</p>{% endif %}
+        </div>
+
+        <div class="form-group {% if errors.price %}has-error{% endif %}">
+            <label for="price">Price (KSh)</label>
+            <input type="number" id="price" name="price" value="{{ values.price }}" min="1" step="1" required>
+            {% if errors.price %}<p class="field-error">{{ errors.price }}</p>{% endif %}
+        </div>
+
+        <div class="form-group {% if errors.stock %}has-error{% endif %}">
+            <label for="stock">Stock quantity</label>
+            <input type="number" id="stock" name="stock" value="{{ values.stock }}" min="0" step="1" required>
+            {% if errors.stock %}<p class="field-error">{{ errors.stock }}</p>{% endif %}
+        </div>
+    </div>
+
+    <div class="form-group {% if errors.image %}has-error{% endif %}">
+        <label for="image">Product image {% if mode == 'edit' %}(upload a new one to replace the current image){% endif %}</label>
+
+        {% if product and product.image %}
+        <img class="current-image" src="{{ url_for('static', filename='images/' ~ product.image) }}" alt="Current image">
+        {% endif %}
+        <img id="image-preview" class="image-preview" alt="Preview of the new image" hidden>
+
+        <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp">
+        {% if errors.image %}
+        <p class="field-error">{{ errors.image }}</p>
+        {% else %}
+        <p class="field-hint">JPG, PNG or WebP, up to 2 MB. A 4:3 photo looks best.</p>
+        {% endif %}
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="abtn abtn-primary">{{ 'Add product' if mode == 'new' else 'Save changes' }}</button>
+        <a href="{{ url_for('admin.products') }}" class="abtn abtn-outline">Cancel</a>
+    </div>
+</form>
+{% endblock %}

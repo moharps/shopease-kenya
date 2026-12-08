@@ -1,0 +1,88 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Order {{ order.id|order_ref }}{% endblock %}
+{% block heading %}Order {{ order.id|order_ref }}{% endblock %}
+
+{% block content %}
+<p class="back-row"><a href="{{ url_for('admin.orders') }}" class="clear-link">&larr; All orders</a></p>
+
+<div class="detail-grid">
+
+    <div class="panel">
+        <h2>Items</h2>
+        <div class="table-wrap table-flat">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Product</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Subtotal</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td class="product-name">
+                            {% if item.product_id %}
+                            <a href="{{ url_for('admin.product_edit', product_id=item.product_id) }}" class="order-link">{{ item.product_name }}</a>
+                            {% else %}
+                            {{ item.product_name }} <span class="muted">(deleted product)</span>
+                            {% endif %}
+                        </td>
+                        <td class="num">{{ item.unit_price|ksh }}</td>
+                        <td class="num">{{ item.quantity }}</td>
+                        <td class="num">{{ (item.unit_price * item.quantity)|ksh }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr><td colspan="3" class="num">Total (cash on delivery)</td><td class="num">{{ order.total|ksh }}</td></tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="detail-side">
+
+        <div class="panel">
+            <h2>Status</h2>
+            <p><span class="status status-{{ order.status|lower|replace(' ', '-') }}">{{ order.status }}</span></p>
+            <p class="muted">Placed {{ order.created_at|eat }}<br>Payment: {{ order.payment_method }}</p>
+
+            {% if next_statuses %}
+            <form class="status-form" method="post"
+                  action="{{ url_for('admin.order_update_status', order_id=order.id) }}"
+                  data-confirm="Cancel this order? The items will be returned to stock and this cannot be undone."
+                  data-confirm-when="Cancelled">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label for="status">Change status to</label>
+                <select id="status" name="status">
+                    {% for s in next_statuses %}
+                    <option value="{{ s }}">{{ s }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="abtn abtn-primary">Update status</button>
+            </form>
+            {% else %}
+            <p class="muted">This order is {{ order.status|lower }} and can no longer be changed.</p>
+            {% endif %}
+        </div>
+
+        <div class="panel">
+            <h2>Customer</h2>
+            <p class="product-name">{{ order.customer_name }}</p>
+            <p>{{ order.phone }}</p>
+            <div class="contact-buttons">
+                <a href="tel:{{ order.phone }}" class="abtn abtn-outline abtn-small">Call</a>
+                <a href="https://wa.me/{{ order.phone|replace('+', '') }}" target="_blank" rel="noopener"
+                   class="abtn abtn-outline abtn-small">WhatsApp</a>
+            </div>
+
+            <h3 class="mini-title">Delivery address</h3>
+            <p>{{ order.address }}</p>
+
+            {% if order.notes %}
+            <h3 class="mini-title">Delivery notes</h3>
+            <p>{{ order.notes }}</p>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+# Virtual environments
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Local data (database holds admin hashes and customer orders)
+instance/
+*.db
+*.sqlite3
+
+# Secrets
+.env
+.env.*
+
+# Generated or uploaded files
+static/images/uploads/
+static/images/product-*.svg
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Scratch files
+fake.jpg

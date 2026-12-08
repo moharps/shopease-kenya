@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if filters.q %}Results for "{{ filters.q }}"{% elif selected_category %}{{ selected_category.name }}{% else %}All Products{% endif %} | ShopEase Kenya
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>
+            {% if filters.q %}Results for &ldquo;{{ filters.q }}&rdquo;
+            {% elif selected_category %}{{ selected_category.name }}
+            {% else %}All Products{% endif %}
+        </h1>
+        <p>
+            {{ products|length }} item{{ '' if products|length == 1 else 's' }} found
+            {% if selected_category and filters.q %} in {{ selected_category.name }}{% endif %}
+        </p>
+    </div>
+</section>
+
+<section class="container">
+    <div class="category-pills">
+        <a href="{{ url_for('shop.products', **keep) }}"
+           class="pill {% if not selected_category %}active{% endif %}">All</a>
+        {% for c in categories %}
+        <a href="{{ url_for('shop.products', category=c.slug, **keep) }}"
+           class="pill {% if selected_category and selected_category.id == c.id %}active{% endif %}">{{ c.name }}</a>
+        {% endfor %}
+    </div>
+
+    <form class="filter-bar" action="{{ url_for('shop.products') }}" method="get">
+        {% if selected_category %}
+        <input type="hidden" name="category" value="{{ selected_category.slug }}">
+        {% endif %}
+
+        <div class="field field-grow">
+            <label for="q">Search</label>
+            <input type="search" id="q" name="q" value="{{ filters.q }}" maxlength="100"
+                   placeholder="e.g. coffee">
+        </div>
+
+        <div class="field">
+            <label for="sort">Sort by</label>
+            <select id="sort" name="sort">
+                {% for key, option in sort_options.items() %}
+                <option value="{{ key }}" {% if filters.sort == key %}selected{% endif %}>{{ option[0] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field field-price">
+            <label for="min_price">Min (KSh)</label>
+            <input type="number" id="min_price" name="min_price" min="0" step="50"
+                   value="{{ filters.min_price if filters.min_price is not none else '' }}">
+        </div>
+
+        <div class="field field-price">
+            <label for="max_price">Max (KSh)</label>
+            <input type="number" id="max_price" name="max_price" min="0" step="50"
+                   value="{{ filters.max_price if filters.max_price is not none else '' }}">
+        </div>
+
+        <label class="check">
+            <input type="checkbox" name="in_stock" value="1" {% if filters.in_stock %}checked{% endif %}>
+            In stock only
+        </label>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-small">Apply</button>
+            {% if keep %}
+            <a href="{{ url_for('shop.products', category=selected_category.slug if selected_category else None) }}"
+               class="clear-link">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if products %}
+    <div class="product-grid">
+        {% for p in products %}
+            {% include "shop/_product_card.html" %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No products match your search.</p>
+        <p><a href="{{ url_for('shop.products') }}">View all products</a></p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}ShopEase Kenya | Quality products delivered in Nairobi{% endblock %}
+
+{% block content %}
+{% set icons = {
+    'electronics': '🎧',
+    'home-kitchen': '🍳',
+    'fashion': '👜',
+    'groceries': '☕',
+    'beauty-care': '🧴'
+} %}
+
+<section class="hero hero-home">
+    <div class="container">
+        <p class="hero-eyebrow">Cash on delivery in Nairobi</p>
+        <h1>Shop smart. Pay on delivery.</h1>
+        <p>Quality everyday products delivered to your door in Nairobi.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('shop.products') }}" class="btn">Shop now</a>
+            <a href="#categories" class="btn btn-ghost">Browse categories</a>
+        </div>
+    </div>
+</section>
+
+<section class="trust-strip" aria-label="Why shop with us">
+    <div class="container trust-grid">
+        <div class="trust-item">
+            <span class="trust-icon" aria-hidden="true">💵</span>
+            <div><strong>Pay on delivery</strong><span>Pay in cash when your order arrives</span></div>
+        </div>
+        <div class="trust-item">
+            <span class="trust-icon" aria-hidden="true">🚚</span>
+            <div><strong>Delivery within Nairobi</strong><span>Straight to your door</span></div>
+        </div>
+        <div class="trust-item">
+            <span class="trust-icon" aria-hidden="true">📞</span>
+            <div><strong>Confirmed by phone</strong><span>We call to confirm every order</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="section container" id="categories">
+    <div class="section-head">
+        <h2>Shop by category</h2>
+    </div>
+    <div class="category-grid">
+        {% for c in categories %}
+        <a href="{{ url_for('shop.products', category=c.slug) }}" class="category-tile">
+            <span class="category-icon" aria-hidden="true">{{ icons.get(c.slug, '🛍️') }}</span>
+            <strong>{{ c.name }}</strong>
+            <span>{{ c.product_count }} item{{ '' if c.product_count == 1 else 's' }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+{% if new_arrivals %}
+<section class="section container">
+    <div class="section-head">
+        <h2>New arrivals</h2>
+        <a href="{{ url_for('shop.products', sort='newest') }}">View all products &rarr;</a>
+    </div>
+    <div class="product-grid">
+        {% for p in new_arrivals %}
+            {% include "shop/_product_card.html" %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

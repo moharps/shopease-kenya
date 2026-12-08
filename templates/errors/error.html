@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | ShopEase Kenya{% endblock %}
+
+{% block content %}
+<section class="container error-page">
+    <div class="error-code">{{ code }}</div>
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <div class="error-actions">
+        <a href="{{ url_for('shop.home') }}" class="btn">Go to homepage</a>
+        <a href="{{ url_for('shop.products') }}" class="btn btn-outline">Browse products</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{% block description %}ShopEase Kenya: quality everyday products delivered across Nairobi. Pay cash on delivery.{% endblock %}">
+    <meta name="theme-color" content="#0f5132">
+    <title>{% block title %}ShopEase Kenya{% endblock %}</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🛍️%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cart.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/polish.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="{{ url_for('shop.home') }}" class="logo">Shop<span>Ease</span> Kenya</a>
+
+            <a href="{{ url_for('cart.view_cart') }}" class="cart-quick">Cart{% if cart_count %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}</a>
+
+            <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">&#9776; Menu</button>
+
+            <form class="nav-search" action="{{ url_for('shop.products') }}" method="get" role="search">
+                <input type="search" name="q" placeholder="Search products..."
+                       value="{{ request.args.get('q', '') }}" maxlength="100"
+                       aria-label="Search products">
+                <button type="submit">Search</button>
+            </form>
+
+            <nav class="nav-links" id="site-nav" aria-label="Main">
+                <a href="{{ url_for('shop.home') }}">Home</a>
+                <a href="{{ url_for('shop.products') }}">Products</a>
+                <a href="{{ url_for('cart.view_cart') }}" class="cart-link">Cart{% if cart_count %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}</a>
+            </nav>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container flash-wrap">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <main id="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div>
+                <div class="footer-logo">Shop<span>Ease</span> Kenya</div>
+                <p>Quality everyday products delivered across Nairobi. Pay cash on delivery.</p>
+            </div>
+            <div>
+                <h4>Shop</h4>
+                <ul>
+                    <li><a href="{{ url_for('shop.products') }}">All products</a></li>
+                    {% for c in footer_categories %}
+                    <li><a href="{{ url_for('shop.products', category=c.slug) }}">{{ c.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div>
+                <h4>Contact</h4>
+                <p>Nairobi, Kenya</p>
+                <p>+254 712 345 678</p>
+                <p>hello@shopease.example</p>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; 2026 ShopEase Kenya. All rights reserved.</div>
+    </footer>
+</body>
+</html>
